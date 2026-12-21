@@ -1,0 +1,24 @@
+Apache License
+Version 2.0, January 2004
+http://www.apache.org/licenses/
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+---
+Note on third-party data and external CLI tools:
+- Processed municipal/open data under `data/asuncion/` retains original attributions:
+  OpenStreetMap (ODbL 1.0), Municipalidad de Asunción (MAPA-EN-CAPAS 2026, EPSG:32721),
+  AWS Open Data Terrain Tiles (Terrarium), Wikimedia Commons / Panoramax (CC BY-SA / CC BY).
+- `wrong-nebula/sculta` (GPL-3.0) is invoked only as an external build-time CLI/MCP tool,
+  never linked as a library into this repository.
+- `anthropics/rattle` (Apache-2.0, research preview) is isolated to `verified/` on Linux x86-64.

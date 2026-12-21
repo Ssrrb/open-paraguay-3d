@@ -1,0 +1,584 @@
+{
+  "version": 1,
+  "name": "Centro / Catedral + Costanera",
+  "city": "Asunción, Paraguay",
+  "generatedAt": "2026-12-21T13:06:00.429759+00:00",
+  "origin": {
+    "lat": -25.2818,
+    "lon": -57.6368,
+    "mPerDegLat": 110777.0,
+    "mPerDegLon": 100657.1149
+  },
+  "bbox": [
+    -57.6435,
+    -25.288,
+    -57.6305,
+    -25.2755
+  ],
+  "boundsEnu": {
+    "xMin": -674.4,
+    "xMax": 634.1,
+    "zMin": -697.9,
+    "zMax": 686.8
+  },
+  "tileSize": 250.0,
+  "tiles": [
+    {
+      "key": "-4_-4",
+      "tx": -4,
+      "tz": -4,
+      "file": "tour/tiles/-4_-4.json",
+      "buildings": 0,
+      "roads": 1,
+      "trees": 0
+    },
+    {
+      "key": "-4_-3",
+      "tx": -4,
+      "tz": -3,
+      "file": "tour/tiles/-4_-3.json",
+      "buildings": 0,
+      "roads": 2,
+      "trees": 0
+    },
+    {
+      "key": "-4_-2",
+      "tx": -4,
+      "tz": -2,
+      "file": "tour/tiles/-4_-2.json",
+      "buildings": 0,
+      "roads": 2,
+      "trees": 0
+    },
+    {
+      "key": "-4_-1",
+      "tx": -4,
+      "tz": -1,
+      "file": "tour/tiles/-4_-1.json",
+      "buildings": 0,
+      "roads": 1,
+      "trees": 0
+    },
+    {
+      "key": "-4_1",
+      "tx": -4,
+      "tz": 1,
+      "file": "tour/tiles/-4_1.json",
+      "buildings": 0,
+      "roads": 1,
+      "trees": 0
+    },
+    {
+      "key": "-3_-4",
+      "tx": -3,
+      "tz": -4,
+      "file": "tour/tiles/-3_-4.json",
+      "buildings": 0,
+      "roads": 1,
+      "trees": 0
+    },
+    {
+      "key": "-3_-3",
+      "tx": -3,
+      "tz": -3,
+      "file": "tour/tiles/-3_-3.json",
+      "buildings": 7,
+      "roads": 19,
+      "trees": 4
+    },
+    {
+      "key": "-3_-2",
+      "tx": -3,
+      "tz": -2,
+      "file": "tour/tiles/-3_-2.json",
+      "buildings": 58,
+      "roads": 7,
+      "trees": 3
+    },
+    {
+      "key": "-3_-1",
+      "tx": -3,
+      "tz": -1,
+      "file": "tour/tiles/-3_-1.json",
+      "buildings": 113,
+      "roads": 11,
+      "trees": 0
+    },
+    {
+      "key": "-3_0",
+      "tx": -3,
+      "tz": 0,
+      "file": "tour/tiles/-3_0.json",
+      "buildings": 131,
+      "roads": 7,
+      "trees": 0
+    },
+    {
+      "key": "-3_1",
+      "tx": -3,
+      "tz": 1,
+      "file": "tour/tiles/-3_1.json",
+      "buildings": 180,
+      "roads": 5,
+      "trees": 0
+    },
+    {
+      "key": "-3_2",
+      "tx": -3,
+      "tz": 2,
+      "file": "tour/tiles/-3_2.json",
+      "buildings": 106,
+      "roads": 8,
+      "trees": 1
+    },
+    {
+      "key": "-2_-3",
+      "tx": -2,
+      "tz": -3,
+      "file": "tour/tiles/-2_-3.json",
+      "buildings": 33,
+      "roads": 19,
+      "trees": 45
+    },
+    {
+      "key": "-2_-2",
+      "tx": -2,
+      "tz": -2,
+      "file": "tour/tiles/-2_-2.json",
+      "buildings": 115,
+      "roads": 13,
+      "trees": 17
+    },
+    {
+      "key": "-2_-1",
+      "tx": -2,
+      "tz": -1,
+      "file": "tour/tiles/-2_-1.json",
+      "buildings": 156,
+      "roads": 7,
+      "trees": 0
+    },
+    {
+      "key": "-2_0",
+      "tx": -2,
+      "tz": 0,
+      "file": "tour/tiles/-2_0.json",
+      "buildings": 169,
+      "roads": 2,
+      "trees": 0
+    },
+    {
+      "key": "-2_1",
+      "tx": -2,
+      "tz": 1,
+      "file": "tour/tiles/-2_1.json",
+      "buildings": 173,
+      "roads": 7,
+      "trees": 0
+    },
+    {
+      "key": "-2_2",
+      "tx": -2,
+      "tz": 2,
+      "file": "tour/tiles/-2_2.json",
+      "buildings": 132,
+      "roads": 1,
+      "trees": 0
+    },
+    {
+      "key": "-2_3",
+      "tx": -2,
+      "tz": 3,
+      "file": "tour/tiles/-2_3.json",
+      "buildings": 0,
+      "roads": 1,
+      "trees": 0
+    },
+    {
+      "key": "-1_-3",
+      "tx": -1,
+      "tz": -3,
+      "file": "tour/tiles/-1_-3.json",
+      "buildings": 16,
+      "roads": 27,
+      "trees": 31
+    },
+    {
+      "key": "-1_-2",
+      "tx": -1,
+      "tz": -2,
+      "file": "tour/tiles/-1_-2.json",
+      "buildings": 96,
+      "roads": 31,
+      "trees": 77
+    },
+    {
+      "key": "-1_-1",
+      "tx": -1,
+      "tz": -1,
+      "file": "tour/tiles/-1_-1.json",
+      "buildings": 124,
+      "roads": 4,
+      "trees": 25
+    },
+    {
+      "key": "-1_0",
+      "tx": -1,
+      "tz": 0,
+      "file": "tour/tiles/-1_0.json",
+      "buildings": 106,
+      "roads": 11,
+      "trees": 2
+    },
+    {
+      "key": "-1_1",
+      "tx": -1,
+      "tz": 1,
+      "file": "tour/tiles/-1_1.json",
+      "buildings": 117,
+      "roads": 3,
+      "trees": 0
+    },
+    {
+      "key": "-1_2",
+      "tx": -1,
+      "tz": 2,
+      "file": "tour/tiles/-1_2.json",
+      "buildings": 68,
+      "roads": 6,
+      "trees": 0
+    },
+    {
+      "key": "-1_3",
+      "tx": -1,
+      "tz": 3,
+      "file": "tour/tiles/-1_3.json",
+      "buildings": 0,
+      "roads": 1,
+      "trees": 0
+    },
+    {
+      "key": "0_-3",
+      "tx": 0,
+      "tz": -3,
+      "file": "tour/tiles/0_-3.json",
+      "buildings": 3,
+      "roads": 30,
+      "trees": 7
+    },
+    {
+      "key": "0_-2",
+      "tx": 0,
+      "tz": -2,
+      "file": "tour/tiles/0_-2.json",
+      "buildings": 40,
+      "roads": 15,
+      "trees": 41
+    },
+    {
+      "key": "0_-1",
+      "tx": 0,
+      "tz": -1,
+      "file": "tour/tiles/0_-1.json",
+      "buildings": 61,
+      "roads": 28,
+      "trees": 76
+    },
+    {
+      "key": "0_0",
+      "tx": 0,
+      "tz": 0,
+      "file": "tour/tiles/0_0.json",
+      "buildings": 74,
+      "roads": 43,
+      "trees": 84
+    },
+    {
+      "key": "0_1",
+      "tx": 0,
+      "tz": 1,
+      "file": "tour/tiles/0_1.json",
+      "buildings": 107,
+      "roads": 2,
+      "trees": 23
+    },
+    {
+      "key": "0_2",
+      "tx": 0,
+      "tz": 2,
+      "file": "tour/tiles/0_2.json",
+      "buildings": 115,
+      "roads": 8,
+      "trees": 4
+    },
+    {
+      "key": "1_-3",
+      "tx": 1,
+      "tz": -3,
+      "file": "tour/tiles/1_-3.json",
+      "buildings": 1,
+      "roads": 24,
+      "trees": 1
+    },
+    {
+      "key": "1_-2",
+      "tx": 1,
+      "tz": -2,
+      "file": "tour/tiles/1_-2.json",
+      "buildings": 144,
+      "roads": 22,
+      "trees": 5
+    },
+    {
+      "key": "1_-1",
+      "tx": 1,
+      "tz": -1,
+      "file": "tour/tiles/1_-1.json",
+      "buildings": 115,
+      "roads": 28,
+      "trees": 69
+    },
+    {
+      "key": "1_0",
+      "tx": 1,
+      "tz": 0,
+      "file": "tour/tiles/1_0.json",
+      "buildings": 67,
+      "roads": 23,
+      "trees": 37
+    },
+    {
+      "key": "1_1",
+      "tx": 1,
+      "tz": 1,
+      "file": "tour/tiles/1_1.json",
+      "buildings": 140,
+      "roads": 5,
+      "trees": 10
+    },
+    {
+      "key": "1_2",
+      "tx": 1,
+      "tz": 2,
+      "file": "tour/tiles/1_2.json",
+      "buildings": 145,
+      "roads": 3,
+      "trees": 16
+    },
+    {
+      "key": "1_3",
+      "tx": 1,
+      "tz": 3,
+      "file": "tour/tiles/1_3.json",
+      "buildings": 0,
+      "roads": 1,
+      "trees": 0
+    },
+    {
+      "key": "2_-3",
+      "tx": 2,
+      "tz": -3,
+      "file": "tour/tiles/2_-3.json",
+      "buildings": 3,
+      "roads": 11,
+      "trees": 0
+    },
+    {
+      "key": "2_-2",
+      "tx": 2,
+      "tz": -2,
+      "file": "tour/tiles/2_-2.json",
+      "buildings": 48,
+      "roads": 11,
+      "trees": 0
+    },
+    {
+      "key": "2_-1",
+      "tx": 2,
+      "tz": -1,
+      "file": "tour/tiles/2_-1.json",
+      "buildings": 174,
+      "roads": 15,
+      "trees": 8
+    },
+    {
+      "key": "2_0",
+      "tx": 2,
+      "tz": 0,
+      "file": "tour/tiles/2_0.json",
+      "buildings": 37,
+      "roads": 8,
+      "trees": 15
+    },
+    {
+      "key": "2_1",
+      "tx": 2,
+      "tz": 1,
+      "file": "tour/tiles/2_1.json",
+      "buildings": 65,
+      "roads": 32,
+      "trees": 17
+    },
+    {
+      "key": "2_2",
+      "tx": 2,
+      "tz": 2,
+      "file": "tour/tiles/2_2.json",
+      "buildings": 59,
+      "roads": 2,
+      "trees": 8
+    },
+    {
+      "key": "3_-3",
+      "tx": 3,
+      "tz": -3,
+      "file": "tour/tiles/3_-3.json",
+      "buildings": 0,
+      "roads": 4,
+      "trees": 0
+    },
+    {
+      "key": "3_-2",
+      "tx": 3,
+      "tz": -2,
+      "file": "tour/tiles/3_-2.json",
+      "buildings": 0,
+      "roads": 2,
+      "trees": 0
+    },
+    {
+      "key": "4_-3",
+      "tx": 4,
+      "tz": -3,
+      "file": "tour/tiles/4_-3.json",
+      "buildings": 0,
+      "roads": 1,
+      "trees": 0
+    }
+  ],
+  "terrain": {
+    "file": "tour/terrain_dem.json",
+    "baseElevM": 51.99,
+    "maxRelM": 73.5,
+    "n": 96
+  },
+  "photostopsFile": "tour/photostops.json",
+  "landmarks": [
+    {
+      "id": "panteon",
+      "name": "Panteón de los Héroes",
+      "desc": "Palma y Chile · Eje histórico",
+      "lat": -25.28197,
+      "lon": -57.63514,
+      "azimuth": 174,
+      "pitch": 6,
+      "x": 166.9,
+      "z": 18.8,
+      "y": 39.2
+    },
+    {
+      "id": "palacio",
+      "name": "Palacio de López",
+      "desc": "Sede de Gobierno · Vista a la Bahía",
+      "lat": -25.27684,
+      "lon": -57.63733,
+      "azimuth": 180,
+      "pitch": 5,
+      "x": -53.2,
+      "z": -550.0,
+      "y": 15.8
+    },
+    {
+      "id": "catedral",
+      "name": "Catedral Metropolitana",
+      "desc": "Independencia Nacional y Coronel Bogado",
+      "lat": -25.28128,
+      "lon": -57.63307,
+      "azimuth": 112,
+      "pitch": 5,
+      "x": 374.5,
+      "z": -58.0,
+      "y": 30.8
+    },
+    {
+      "id": "palma",
+      "name": "Calle Palma",
+      "desc": "Paseo peatonal y fachadas neoclásicas",
+      "lat": -25.28125,
+      "lon": -57.6361,
+      "azimuth": 122,
+      "pitch": -3,
+      "x": 70.46,
+      "z": -60.93,
+      "y": 41.67
+    },
+    {
+      "id": "congreso",
+      "name": "Congreso / Cabildo",
+      "desc": "Plaza de Armas y Av. República",
+      "lat": -25.27975,
+      "lon": -57.63305,
+      "azimuth": 300,
+      "pitch": -1,
+      "x": 377.46,
+      "z": -227.09,
+      "y": 15.08
+    },
+    {
+      "id": "costanera",
+      "name": "Costanera de Asunción",
+      "desc": "Bahía de Asunción · Horizonte del río",
+      "lat": -25.2768,
+      "lon": -57.6362,
+      "azimuth": 155,
+      "pitch": -2,
+      "x": 60.39,
+      "z": -553.88,
+      "y": 15.23
+    }
+  ],
+  "stats": {
+    "buildings": 3298,
+    "heightMeasured": 1876,
+    "heightLevels": 214,
+    "heightEstimated": 1218,
+    "roads": 516,
+    "parks": 135,
+    "water": 17,
+    "trees": 382,
+    "signals": 22,
+    "crossings": 167,
+    "lamps": 6,
+    "lots": 2294,
+    "pois": 80,
+    "photostops": 26,
+    "tiles": 48
+  },
+  "sources": [
+    {
+      "id": "osm",
+      "name": "OpenStreetMap v0.6 API",
+      "license": "ODbL"
+    },
+    {
+      "id": "muni",
+      "name": "Municipalidad de Asunción · MAPA-EN-CAPAS (Feb 2026, EPSG:32721)",
+      "license": "Datos Abiertos Municipales"
+    },
+    {
+      "id": "dem",
+      "name": "AWS Open Data Terrarium DEM (zoom 15)",
+      "license": "Open Data"
+    },
+    {
+      "id": "panoramax",
+      "name": "Panoramax (panoramax.openstreetmap.fr)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "id": "wikimedia",
+      "name": "Wikimedia Commons Geosearch",
+      "license": "CC BY-SA / Public Domain"
+    }
+  ]
+}

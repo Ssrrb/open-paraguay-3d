@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-21T13:06:00.466321+00:00",
+  "bbox": [
+    -57.6435,
+    -25.288,
+    -57.6305,
+    -25.2755
+  ],
+  "lidarPublico": false,
+  "lidarMensaje": "No hay LiDAR aéreo público para Asunción hoy. Este paquete usa OSM v0.6 + Catastro Municipal 2026 (EPSG:32721) + AWS Terrarium DEM.",
+  "pmtiles": null,
+  "layers": [
+    {
+      "id": "barrios",
+      "file": "barrios.geojson",
+      "format": "geojson",
+      "source": "Municipalidad de Asunción 2026",
+      "license": "Datos Abiertos"
+    },
+    {
+      "id": "manzanas",
+      "file": "manzanas.geojson",
+      "format": "geojson",
+      "source": "Municipalidad de Asunción 2026",
+      "license": "Datos Abiertos"
+    },
+    {
+      "id": "lotes",
+      "file": "lotes.geojson",
+      "format": "geojson",
+      "source": "Municipalidad de Asunción 2026",
+      "license": "Datos Abiertos"
+    },
+    {
+      "id": "avenidas",
+      "file": "avenidas.geojson",
+      "format": "geojson",
+      "source": "OpenStreetMap",
+      "license": "ODbL"
+    },
+    {
+      "id": "arroyos",
+      "file": "arroyos.geojson",
+      "format": "geojson",
+      "source": "OpenStreetMap",
+      "license": "ODbL"
+    },
+    {
+      "id": "buildings",
+      "file": "buildings.geojson",
+      "format": "geojson",
+      "source": "OpenStreetMap",
+      "license": "ODbL"
+    }
+  ],
+  "runs": [
+    {
+      "timestamp": "2026-12-21T12:13:39.162806Z",
+      "modo": "falso",
+      "bbox": [
+        -57.67,
+        -25.33,
+        -57.54,
+        -25.24
+      ],
+      "sources": [
+        "fixture://asuncion-sintetico-v1"
+      ],
+      "counts": {
+        "arroyos": 2,
+        "avenidas": 3,
+        "barrios": 4,
+        "buildings": 80,
+        "limite": 1,
+        "manzanas": 32
+      },
+      "checksums": {
+        "arroyos.geojson": "0bb88a5c3c989754a643d389632bf0ba5be87784d3a77c1fbb038f9172c25377",
+        "avenidas.geojson": "0b8a97f5e08b6ad6f8095ae0732f51cb0b84a36b137b115321b8890055dbfaf9",
+        "barrios.geojson": "b7f2692fe21660bedb9f32f4b6ae8a70c94af5489d0ba11c8d84b298c369ec9f",
+        "buildings.geojson": "23ff3afb58ddfa3e349ec9bed0664f75de02f9ee50aa36ecabcda3f580199264",
+        "limite.geojson": "f0c48b3aa012b924e063241d0a8a3071060fe8d4716a3600332d74e5cda4637b",
+        "manzanas.geojson": "fa9ddaf708b16867074a6194b8d15a9ac5a58ad675c0b2a2761b670cde467941"
+      }
+    },
+    {
+      "timestamp": "2026-12-21T13:06:00.466321+00:00",
+      "modo": "real_centro_costanera",
+      "bbox": [
+        -57.6435,
+        -25.288,
+        -57.6305,
+        -25.2755
+      ],
+      "sources": [
+        "OpenStreetMap v0.6 API",
+        "Municipalidad de Asunción · MAPA-EN-CAPAS (Feb 2026, EPSG:32721)",
+        "AWS Open Data Terrarium DEM (zoom 15)",
+        "Panoramax (panoramax.openstreetmap.fr)",
+        "Wikimedia Commons Geosearch"
+      ],
+      "counts": {
+        "barrios": 68,
+        "manzanas": 265,
+        "avenidas": 65,
+        "arroyos": 33,
+        "buildings": 3298,
+        "lotes": 2294,
+        "trees": 626,
+        "photostops": 26
+      },
+      "checksums": {
+        "barrios.geojson": "e1013e46d16e68c44abd12beba929a49de30cc45e13d23bbb94f0938b32d7d34",
+        "manzanas.geojson": "408ac98c96de3af51de9d3e3153933f05fed09eb0af7dcbf986c19d25d24f297",
+        "avenidas.geojson": "bbc093dccf6b66ceb2c2898ff90392f74da68857edb40b27c76f4a4abf9e5b8e",
+        "arroyos.geojson": "06cad3a272a5763cf3728f57399f442789d6e96438d3bd4b1f7d0e3e9cc07108",
+        "buildings.geojson": "ee7359cb59b6fdf0fe74535e2f06623476ffd625d1fa04224f1169b5c9f3111f",
+        "lotes.geojson": "3e4f6e3b931944adb3058b6d6f56868d4ae0ed9955a309ecf018f85a82314821",
+        "zonas.geojson": "cff25cb641b5058f6f7a8ddce4321e5030d74d19ebec60546e87f505d86ede12"
+      }
+    }
+  ]
+}

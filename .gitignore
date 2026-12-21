@@ -1,0 +1,35 @@
+# Rust / Cargo
+/target/
+**/target/
+
+# Rattle / Bazel / AnTT caches
+/verified/rattle-src/
+bazel-*/
+.antt-cache/
+
+# Node / Web
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Large raw captures / LiDAR / trained splats (keep processed Centro baseline in data/asuncion/)
+data/raw/
+data/lidar/
+data/splats/*.ply
+data/splats/*.bin
+data/splats/*.splat
+*.las
+*.laz
+*.tif
+
+# OS / Secrets
+.DS_Store
+.env
+.env.*
+!.env.example
