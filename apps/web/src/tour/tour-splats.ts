@@ -1,47 +1,23 @@
 import { shouldSkipDuplicateLandmark } from "./tour-landmarks";
+import {
+  EWA_STRIDE_FLOATS,
+  packDotSplatToEwa52B,
+  parseStreetShotsBin,
+  quatToCov3,
+  type EwaSplatBuffer,
+  type EwaSplatSource,
+} from "./tour-splats-core";
 import * as THREE from "three";
 import { sampleDem, type TourBuilding, type TourTerrain, type TourTile } from "./tour-types";
 
-export type GaussianSplatPoint = {
-  x: number;
-  y: number;
-  z: number;
-  sx: number;
-  sy: number;
-  sz: number;
-  r: number;
-  g: number;
-  b: number;
-  a: number;
+export {
+  EWA_STRIDE_FLOATS,
+  packDotSplatToEwa52B,
+  parseStreetShotsBin,
+  quatToCov3,
+  type EwaSplatBuffer,
+  type EwaSplatSource,
 };
-
-/**
- * Loads a standard antimatter15 `.splat` binary file (32 bytes per splat):
- *   float32[3] position, float32[3] scale, uint8[4] rgba, uint8[4] quat(wxyz normalized)
- */
-export function parseDotSplat(buf: ArrayBuffer, maxSplats = 60000): GaussianSplatPoint[] {
-  const bytes = buf.byteLength;
-  const stride = 32;
-  const count = Math.min(maxSplats, Math.floor(bytes / stride));
-  const dv = new DataView(buf);
-  const out: GaussianSplatPoint[] = [];
-  for (let i = 0; i < count; i++) {
-    const o = i * stride;
-    out.push({
-      a: dv.getUint8(o + 27) / 255,
-      b: dv.getUint8(o + 26) / 255,
-      g: dv.getUint8(o + 25) / 255,
-      r: dv.getUint8(o + 24) / 255,
-      sx: Math.max(0.05, dv.getFloat32(o + 12, true)),
-      sy: Math.max(0.05, dv.getFloat32(o + 16, true)),
-      sz: Math.max(0.05, dv.getFloat32(o + 20, true)),
-      x: dv.getFloat32(o + 0, true),
-      y: dv.getFloat32(o + 4, true),
-      z: dv.getFloat32(o + 8, true),
-    });
-  }
-  return out;
-}
 
 const STYLE_PALETTE: Record<string, [number, number, number]> = {
   apartments: [0.81, 0.78, 0.74],
@@ -56,15 +32,29 @@ const STYLE_PALETTE: Record<string, [number, number, number]> = {
   tower: [0.28, 0.48, 0.64],
 };
 
+function pushEwaSplat(
+  out: number[],
+  px: number,
+  py: number,
+  pz: number,
+  alpha: number,
+  cov: [number, number, number, number, number, number],
+  r: number,
+  g: number,
+  b: number
+) {
+  out.push(px, py, pz, alpha, cov[0], cov[1], cov[2], cov[3], cov[4], cov[5], r, g, b);
+}
+
 /**
- * Generates compact, crisp multi-ellipsoid Gaussian splats for ONLY tree canopies
- * (lapachos, jacarandas, and green urban trees) for clean Hybrid mode without blurring facades.
+ * Generates compact rounded-ellipsoid 52 B EWA Gaussian splats for ONLY tree canopies
+ * (lapachos, jacarandas, green urban trees) for clean Hybrid mode without blurring facades.
  */
-export function synthesizeFoliageSplats(
+export function synthesizeFoliageSplatsEwa(
   dem: TourTerrain,
   validTrees: Array<[number, number, number]>
-): GaussianSplatPoint[] {
-  const splats: GaussianSplatPoint[] = [];
+): EwaSplatBuffer {
+  const out: number[] = [];
   for (let i = 0; i < validTrees.length; i++) {
     const [x, z, th] = validTrees[i];
     const baseY = sampleDem(dem, x, z);
@@ -74,52 +64,64 @@ export function synthesizeFoliageSplats(
     const baseCol: [number, number, number] =
       mod === 0 ? [0.88, 0.42, 0.6] : mod === 5 ? [0.5, 0.44, 0.86] : [0.24, 0.52, 0.2];
 
-    splats.push({
-      a: 0.96,
-      b: 0.2,
-      g: 0.29,
-      r: 0.4,
-      sx: 0.28,
-      sy: h * 0.38,
-      sz: 0.28,
+    // Trunk ellipsoid
+    pushEwaSplat(
+      out,
       x,
-      y: baseY + h * 0.34,
+      baseY + h * 0.34,
       z,
-    });
+      0.96,
+      quatToCov3(1, 0, 0, 0, 0.22, h * 0.32, 0.22),
+      0.4,
+      0.29,
+      0.2
+    );
 
-    // 7 tight overlapping leaf clusters per tree crown
+    // 7 organic crown ellipsoids per tree
     for (let k = 0; k < 7; k++) {
       const a = (k / 6) * Math.PI * 2 + i * 0.9;
-      const rr = k === 0 ? 0 : rad * 0.48;
+      const rr = k === 0 ? 0 : rad * 0.46;
       const shade = 0.84 + ((k * 19 + i) % 9) * 0.032;
-      splats.push({
-        a: 0.92,
-        b: Math.min(1, baseCol[2] * shade),
-        g: Math.min(1, baseCol[1] * shade),
-        r: Math.min(1, baseCol[0] * shade),
-        sx: rad * (k === 0 ? 0.72 : 0.56),
-        sy: rad * (k === 0 ? 0.58 : 0.48),
-        sz: rad * (k === 0 ? 0.72 : 0.56),
-        x: x + Math.cos(a) * rr,
-        y: baseY + h * 0.74 + (k === 0 ? rad * 0.26 : ((k % 3) - 1) * rad * 0.2),
-        z: z + Math.sin(a) * rr,
-      });
+      const sx = rad * (k === 0 ? 0.58 : 0.45);
+      const sy = rad * (k === 0 ? 0.46 : 0.38);
+      const sz = rad * (k === 0 ? 0.58 : 0.45);
+      const qy = Math.sin(a * 0.5);
+      const qw = Math.cos(a * 0.5);
+      pushEwaSplat(
+        out,
+        x + Math.cos(a) * rr,
+        baseY + h * 0.74 + (k === 0 ? rad * 0.24 : ((k % 3) - 1) * rad * 0.18),
+        z + Math.sin(a) * rr,
+        0.92,
+        quatToCov3(qw, 0, qy, 0, sx, sy, sz),
+        Math.min(1, baseCol[0] * shade),
+        Math.min(1, baseCol[1] * shade),
+        Math.min(1, baseCol[2] * shade)
+      );
     }
   }
-  return splats;
+
+  return {
+    count: out.length / EWA_STRIDE_FLOATS,
+    data: new Float32Array(out),
+    source: "synthesized",
+  };
 }
 
 /**
- * Generates dense, small-scale (1.0–2.4 m) surface-sampled 3D Gaussian ellipsoids
- * from real Asunción building walls, roofs, roads, and trees (no blurry giant blobs!).
+ * Generates surface-aligned anisotropic 52 B EWA 3D Gaussian ellipsoids from real
+ * Asunción building walls (thin along normal, broad along tangent), roofs, and trees.
  */
-export function synthesizeCitySplats(
+export function synthesizeCitySplatsEwa(
   tiles: TourTile[],
   dem: TourTerrain,
   validTrees: Array<[number, number, number]>,
-  maxSplats = 52000
-): GaussianSplatPoint[] {
-  const splats: GaussianSplatPoint[] = synthesizeFoliageSplats(dem, validTrees);
+  maxSplats = 64000
+): EwaSplatBuffer {
+  const fol = synthesizeFoliageSplatsEwa(dem, validTrees);
+  const out: number[] = Array.from(fol.data);
+  let count = fol.count;
+
   const bldgs: TourBuilding[] = [];
   for (const t of tiles) {
     for (const b of t.buildings) {
@@ -128,20 +130,24 @@ export function synthesizeCitySplats(
     }
   }
 
-  // Spread splat budget evenly across ALL buildings so northern landmarks (Palacio, Costanera) are always dense!
-  const remaining = Math.max(0, maxSplats - splats.length);
+  const remaining = Math.max(0, maxSplats - count);
   const avgPerBldg = Math.max(4, Math.floor(remaining / Math.max(1, bldgs.length)));
 
-  for (let bi = 0; bi < bldgs.length && splats.length < maxSplats; bi++) {
+  for (let bi = 0; bi < bldgs.length && count < maxSplats; bi++) {
     const b = bldgs[bi];
     const baseCol = STYLE_PALETTE[b.style] ?? STYLE_PALETTE.colonial;
     const isLm = b.style.startsWith("landmark_");
     const bBudget = isLm ? Math.max(48, avgPerBldg * 4) : avgPerBldg;
     let used = 0;
-    const h = b.id === "w164810076" ? 24 : b.id === "w524249086" ? 26 : b.id === "w957263953" ? 20 : b.h;
+    const h =
+      b.id === "w164810076" ? 29 : b.id === "w524249086" ? 29 : b.id === "w957263953" ? 24 : b.h;
     const tint = 0.86 + (Math.abs(Math.round(b.cx * 11 + b.cz * 7)) % 14) * 0.022;
     const roofCol: [number, number, number] =
-      b.roof === "pitched" ? [0.64, 0.33, 0.23] : b.roof === "dome" ? [0.83, 0.79, 0.7] : [0.7, 0.68, 0.64];
+      b.roof === "pitched"
+        ? [0.64, 0.33, 0.23]
+        : b.roof === "dome"
+          ? [0.83, 0.79, 0.7]
+          : [0.7, 0.68, 0.64];
 
     let minX = Infinity;
     let maxX = -Infinity;
@@ -156,71 +162,162 @@ export function synthesizeCitySplats(
     const bw = Math.max(3, maxX - minX);
     const bd = Math.max(3, maxZ - minZ);
 
-    // 2–6 compact roof splats covering the footprint evenly
-    const rxN = isLm ? 4 : bw > 22 ? 2 : 1;
-    const rzN = isLm ? 4 : bd > 22 ? 2 : 1;
-    for (let ix = 0; ix < rxN && used < bBudget; ix++) {
-      for (let iz = 0; iz < rzN && used < bBudget; iz++) {
-        splats.push({
-          a: 0.96,
-          b: roofCol[2],
-          g: roofCol[1],
-          r: roofCol[0],
-          sx: (bw / rxN) * 0.56,
-          sy: 0.75,
-          sz: (bd / rzN) * 0.56,
-          x: minX + ((ix + 0.5) / rxN) * bw,
-          y: b.y + h + 0.3,
-          z: minZ + ((iz + 0.5) / rzN) * bd,
-        });
-        used += 1;
+    // Compact horizontal roof splats aligned to XZ plane (prevents blurry oversized puffs at 2.5 sigma)
+    const rxN = isLm ? 6 : Math.min(4, Math.max(1, Math.round(bw / 8)));
+    const rzN = isLm ? 6 : Math.min(4, Math.max(1, Math.round(bd / 8)));
+    const roofCov = quatToCov3(
+      1,
+      0,
+      0,
+      0,
+      Math.min(3.8, (bw / rxN) * 0.56),
+      0.26,
+      Math.min(3.8, (bd / rzN) * 0.56)
+    );
+    for (let ix = 0; ix < rxN && used < bBudget && count < maxSplats; ix++) {
+      for (let iz = 0; iz < rzN && used < bBudget && count < maxSplats; iz++) {
+        pushEwaSplat(
+          out,
+          minX + ((ix + 0.5) / rxN) * bw,
+          b.y + h + 0.12,
+          minZ + ((iz + 0.5) / rzN) * bd,
+          0.98,
+          roofCov,
+          roofCol[0],
+          roofCol[1],
+          roofCol[2]
+        );
+        used++;
+        count++;
       }
     }
 
-    // Perimeter facade splats distributed cleanly around every edge
+    // Wall-tangent-aligned anisotropic splats (thin along outward normal!)
     const edgeBudget = Math.max(2, bBudget - used);
-    const edgeStep = Math.max(1, Math.floor(b.pts.length / Math.max(2, Math.min(b.pts.length, edgeBudget))));
-    const wallRows = isLm ? 3 : h > 12 ? 2 : 1;
-    for (let pi = 0; pi < b.pts.length && used < bBudget && splats.length < maxSplats; pi += edgeStep) {
+    const edgeStep = Math.max(
+      1,
+      Math.floor(b.pts.length / Math.max(2, Math.min(b.pts.length, edgeBudget)))
+    );
+    const wallRows = isLm ? 4 : h > 12 ? 3 : 2;
+    for (let pi = 0; pi < b.pts.length && used < bBudget && count < maxSplats; pi += edgeStep) {
       const [x0, z0] = b.pts[pi];
       const [x1, z1] = b.pts[(pi + 1) % b.pts.length];
-      const segL = Math.hypot(x1 - x0, z1 - z0);
+      const dx = x1 - x0;
+      const dz = z1 - z0;
+      const segL = Math.hypot(dx, dz);
       if (segL < 1.2) continue;
       const px = (x0 + x1) * 0.5;
       const pz = (z0 + z1) * 0.5;
-      for (let r = 0; r < wallRows && used < bBudget && splats.length < maxSplats; r++) {
-        const winVar = (pi + r) % 2 === 0 ? 1.0 : 0.8;
-        splats.push({
-          a: 0.96,
-          b: Math.min(1, baseCol[2] * tint * winVar),
-          g: Math.min(1, baseCol[1] * tint * winVar),
-          r: Math.min(1, baseCol[0] * tint * winVar),
-          sx: Math.min(4.8, Math.max(1.8, segL * 0.58)),
-          sy: Math.min(4.2, Math.max(1.8, (h / wallRows) * 0.66)),
-          sz: Math.min(4.8, Math.max(1.8, segL * 0.58)),
-          x: px,
-          y: b.y + ((r + 0.5) / wallRows) * h,
-          z: pz,
-        });
-        used += 1;
+      const yaw = Math.atan2(-dz, dx);
+      const qw = Math.cos(yaw * 0.5);
+      const qy = Math.sin(yaw * 0.5);
+      const sx = Math.min(3.6, Math.max(1.1, segL * 0.52));
+      const sy = Math.min(2.8, Math.max(1.0, (h / wallRows) * 0.54));
+      const sz = 0.22; // Thin along wall normal
+      const cov = quatToCov3(qw, 0, qy, 0, sx, sy, sz);
+
+      for (let r = 0; r < wallRows && used < bBudget && count < maxSplats; r++) {
+        const winVar = (pi + r) % 2 === 0 ? 1.0 : 0.82;
+        pushEwaSplat(
+          out,
+          px,
+          b.y + ((r + 0.5) / wallRows) * h,
+          pz,
+          0.95,
+          cov,
+          Math.min(1, baseCol[0] * tint * winVar),
+          Math.min(1, baseCol[1] * tint * winVar),
+          Math.min(1, baseCol[2] * tint * winVar)
+        );
+        used++;
+        count++;
       }
     }
   }
-  return splats;
+
+  return {
+    count,
+    data: new Float32Array(out),
+    source: "synthesized",
+  };
 }
 
+const TEX_WIDTH = 1024;
+const SPLATS_PER_ROW = TEX_WIDTH / 4; // 4 RGBA float texels per splat -> 256 splats/row
+const SORT_BINS = 65536;
+
 /**
- * Lightweight WebGL2 Gaussian Splatting renderer using InstancedBufferGeometry +
- * sharp screen-space Gaussian falloff shader (exp(-3.6 * r²)) with depth testing.
+ * Clean-room WebGL2 StreetShots 52 B EWA Gaussian Splat renderer:
+ * - Packs 52 B (13 floats) into 1024 x rows RGBA Float DataTexture (4 texels/splat)
+ * - Projects 2D covariance Sigma_2d = J W Sigma W^T J^T + 0.3 I with Cholesky quad expansion
+ * - CPU 65,536-bin counting sort triggered only on meaningful view angle or translation change
  */
 export class GaussianSplatLayer {
   readonly mesh: THREE.Mesh;
   readonly count: number;
+  readonly source: EwaSplatSource;
+
   private geo: THREE.InstancedBufferGeometry;
   private mat: THREE.ShaderMaterial;
+  private dataTex: THREE.DataTexture;
+  private indexAttr: THREE.InstancedBufferAttribute;
+  private positions: Float32Array;
+  private sortIndices: Float32Array;
+  private binCounts = new Uint32Array(SORT_BINS);
+  private binOffsets = new Uint32Array(SORT_BINS);
+  private depthKeys: Uint16Array;
+  private lastSortAxis = new THREE.Vector3(0, 0, 0);
+  private lastSortPos = new THREE.Vector3(Infinity, Infinity, Infinity);
+  private tmpForward = new THREE.Vector3();
 
-  constructor(splats: GaussianSplatPoint[], isPhotogrammetric = false) {
-    this.count = splats.length;
+  constructor(buffer: EwaSplatBuffer, hybrid = false) {
+    this.count = buffer.count;
+    this.source = buffer.source;
+    const rows = Math.max(1, Math.ceil(this.count / SPLATS_PER_ROW));
+    const texData = new Float32Array(TEX_WIDTH * rows * 4);
+    this.positions = new Float32Array(this.count * 3);
+    this.depthKeys = new Uint16Array(this.count);
+    this.sortIndices = new Float32Array(this.count);
+
+    for (let i = 0; i < this.count; i++) {
+      const s = i * EWA_STRIDE_FLOATS;
+      const t = i * 16;
+      const px = buffer.data[s + 0];
+      const py = buffer.data[s + 1];
+      const pz = buffer.data[s + 2];
+      this.positions[i * 3 + 0] = px;
+      this.positions[i * 3 + 1] = py;
+      this.positions[i * 3 + 2] = pz;
+      this.sortIndices[i] = i;
+
+      // Texel 0: (px, py, pz, alpha)
+      texData[t + 0] = px;
+      texData[t + 1] = py;
+      texData[t + 2] = pz;
+      texData[t + 3] = buffer.data[s + 3];
+      // Texel 1: (cxx, cxy, cxz, cyy)
+      texData[t + 4] = buffer.data[s + 4];
+      texData[t + 5] = buffer.data[s + 5];
+      texData[t + 6] = buffer.data[s + 6];
+      texData[t + 7] = buffer.data[s + 7];
+      // Texel 2: (cyz, czz, r, g)
+      texData[t + 8] = buffer.data[s + 8];
+      texData[t + 9] = buffer.data[s + 9];
+      texData[t + 10] = buffer.data[s + 10];
+      texData[t + 11] = buffer.data[s + 11];
+      // Texel 3: (b, 0, 0, 0)
+      texData[t + 12] = buffer.data[s + 12];
+      texData[t + 13] = 0;
+      texData[t + 14] = 0;
+      texData[t + 15] = 0;
+    }
+
+    this.dataTex = new THREE.DataTexture(texData, TEX_WIDTH, rows, THREE.RGBAFormat, THREE.FloatType);
+    this.dataTex.minFilter = THREE.NearestFilter;
+    this.dataTex.magFilter = THREE.NearestFilter;
+    this.dataTex.generateMipmaps = false;
+    this.dataTex.needsUpdate = true;
+
     const base = new THREE.PlaneGeometry(2, 2);
     this.geo = new THREE.InstancedBufferGeometry();
     this.geo.index = base.index;
@@ -228,82 +325,198 @@ export class GaussianSplatLayer {
     this.geo.attributes.uv = base.attributes.uv;
     this.geo.instanceCount = this.count;
 
-    const centers = new Float32Array(this.count * 3);
-    const scales = new Float32Array(this.count * 3);
-    const colors = new Float32Array(this.count * 4);
-
-    for (let i = 0; i < this.count; i++) {
-      const s = splats[i];
-      centers[i * 3 + 0] = s.x;
-      centers[i * 3 + 1] = s.y;
-      centers[i * 3 + 2] = s.z;
-      scales[i * 3 + 0] = s.sx;
-      scales[i * 3 + 1] = s.sy;
-      scales[i * 3 + 2] = s.sz;
-      colors[i * 4 + 0] = s.r;
-      colors[i * 4 + 1] = s.g;
-      colors[i * 4 + 2] = s.b;
-      colors[i * 4 + 3] = s.a;
-    }
-
-    this.geo.setAttribute("aCenter", new THREE.InstancedBufferAttribute(centers, 3));
-    this.geo.setAttribute("aScale", new THREE.InstancedBufferAttribute(scales, 3));
-    this.geo.setAttribute("aColor", new THREE.InstancedBufferAttribute(colors, 4));
+    this.indexAttr = new THREE.InstancedBufferAttribute(this.sortIndices, 1);
+    this.indexAttr.setUsage(THREE.DynamicDrawUsage);
+    this.geo.setAttribute("aSplatIndex", this.indexAttr);
 
     this.mat = new THREE.ShaderMaterial({
       blending: THREE.NormalBlending,
       depthTest: true,
-      depthWrite: true,
+      depthWrite: false,
       transparent: true,
       uniforms: {
-        uOpacity: { value: isPhotogrammetric ? 1.0 : 0.98 },
-        uScaleBoost: { value: 1.0 },
+        uHybrid: { value: hybrid ? 1.0 : 0.0 },
+        uOpacity: { value: 1.0 },
+        uScreenSize: { value: new THREE.Vector2(1280, 720) },
+        uSplatTex: { value: this.dataTex },
+        uTexHeight: { value: rows },
       },
-      vertexShader: `
-        attribute vec3 aCenter;
-        attribute vec3 aScale;
-        attribute vec4 aColor;
-        uniform float uScaleBoost;
-        varying vec2 vQuad;
+      vertexShader: /* glsl */ `
+        attribute float aSplatIndex;
+        uniform sampler2D uSplatTex;
+        uniform float uTexHeight;
+        uniform vec2 uScreenSize;
+        uniform float uHybrid;
+        varying vec2 vUvSigma;
         varying vec4 vColor;
+        varying float vHybridFade;
+
+        vec4 fetchTexel(int idx, int slot) {
+          int tx = (idx % 256) * 4 + slot;
+          int ty = idx / 256;
+          return texelFetch(uSplatTex, ivec2(tx, ty), 0);
+        }
+
         void main() {
-          vQuad = position.xy;
-          vColor = aColor;
-          vec4 mvCenter = modelViewMatrix * vec4(aCenter, 1.0);
-          float rx = max(aScale.x, aScale.z) * uScaleBoost;
-          float ry = aScale.y * uScaleBoost;
-          mvCenter.xy += position.xy * vec2(rx, ry);
-          gl_Position = projectionMatrix * mvCenter;
+          int idx = int(aSplatIndex + 0.5);
+          vec4 t0 = fetchTexel(idx, 0);
+          vec4 t1 = fetchTexel(idx, 1);
+          vec4 t2 = fetchTexel(idx, 2);
+          vec4 t3 = fetchTexel(idx, 3);
+
+          vec3 worldPos = t0.xyz;
+          vec4 viewPos = modelViewMatrix * vec4(worldPos, 1.0);
+          float d = -viewPos.z;
+          if (d < 0.6 || d > 180.0 || abs(viewPos.x) > d * 1.6) {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            vUvSigma = vec2(0.0);
+            vColor = vec4(0.0);
+            vHybridFade = 0.0;
+            return;
+          }
+
+          mat3 cov3 = mat3(
+            t1.x, t1.y, t1.z,
+            t1.y, t1.w, t2.x,
+            t1.z, t2.x, t2.y
+          );
+
+          float fx = projectionMatrix[0][0] * 0.5 * uScreenSize.x;
+          float fy = projectionMatrix[1][1] * 0.5 * uScreenSize.y;
+          float invZ = 1.0 / d;
+          float invZ2 = invZ * invZ;
+
+          // Perspective Jacobian J (cols = columns of 3x2) in GLSL column-major mat3
+          mat3 W = mat3(modelViewMatrix);
+          mat3 covCam = W * cov3 * transpose(W);
+
+          vec3 j0 = vec3(fx * invZ, 0.0, viewPos.x * fx * invZ2);
+          vec3 j1 = vec3(0.0, fy * invZ, viewPos.y * fy * invZ2);
+
+          float sxx = dot(j0, covCam * j0) + 0.3;
+          float sxy = dot(j0, covCam * j1);
+          float syy = dot(j1, covCam * j1) + 0.3;
+
+          // Cholesky decomposition [[l, 0], [m, n]] of symmetric 2x2 covariance
+          float l = sqrt(max(sxx, 1e-4));
+          float m = sxy / l;
+          float disc = max(syy - m * m, 1e-4);
+          float n = sqrt(disc);
+
+          vec2 quadSigma = position.xy * 2.5;
+          vec2 offsetPx = vec2(l * quadSigma.x, m * quadSigma.x + n * quadSigma.y);
+          float pxLen = length(offsetPx);
+          float maxPx = max(uScreenSize.x, uScreenSize.y) * 0.14;
+          if (pxLen > maxPx) {
+            offsetPx *= maxPx / pxLen;
+          }
+
+          vec4 clip = projectionMatrix * viewPos;
+          if (uHybrid > 0.5) {
+            clip.z += 0.3 * clip.w * 0.004;
+          }
+          clip.xy += (offsetPx * 2.0 / max(uScreenSize, vec2(1.0))) * clip.w;
+          gl_Position = clip;
+
+          vUvSigma = quadSigma;
+          vColor = vec4(t2.zw, t3.x, t0.w);
+          float approxSize = max(l, n) * 2.0;
+          vHybridFade = uHybrid > 0.5
+            ? mix(1.0, 0.46, 1.0 - smoothstep(0.002, 0.008, approxSize / max(uScreenSize.y, 1.0)))
+            : 1.0;
         }
       `,
-      fragmentShader: `
+      fragmentShader: /* glsl */ `
         uniform float uOpacity;
-        varying vec2 vQuad;
+        varying vec2 vUvSigma;
         varying vec4 vColor;
+        varying float vHybridFade;
+
         void main() {
-          float r2 = dot(vQuad, vQuad);
-          if (r2 > 1.0) discard;
-          // Crisp 2D Gaussian kernel (sharp core, natural soft rim, zero muddy fog)
-          float gauss = exp(-3.4 * r2);
-          float alpha = smoothstep(0.06, 0.45, gauss) * vColor.a * uOpacity;
-          if (alpha < 0.08) discard;
-          vec3 col = vColor.rgb * (0.92 + 0.16 * gauss);
-          gl_FragColor = vec4(col, alpha);
+          float r2 = dot(vUvSigma, vUvSigma);
+          if (r2 > 6.25) discard;
+          float alpha = smoothstep(0.05, 0.42, exp(-1.1 * r2)) * vColor.a * uOpacity * vHybridFade;
+          if (alpha < 0.04) discard;
+          gl_FragColor = vec4(vColor.rgb, alpha);
         }
       `,
     });
 
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = 1;
+    this.mesh.renderOrder = 2;
   }
 
-  setOpacity(opacity: number, scaleBoost = 1.0) {
+  setViewportSize(width: number, height: number) {
+    this.mat.uniforms.uScreenSize.value.set(Math.max(1, width), Math.max(1, height));
+  }
+
+  setMode(opacity: number, hybrid: boolean) {
     this.mat.uniforms.uOpacity.value = opacity;
-    this.mat.uniforms.uScaleBoost.value = scaleBoost;
+    this.mat.uniforms.uHybrid.value = hybrid ? 1.0 : 0.0;
+  }
+
+  /**
+   * 65,536-bin CPU counting sort back-to-front along camera forward axis.
+   * Only runs when camera orientation or position changes meaningfully.
+   */
+  updateSort(camera: THREE.Camera) {
+    if (this.count <= 1) return;
+    camera.getWorldDirection(this.tmpForward);
+    if (
+      this.lastSortAxis.dot(this.tmpForward) >= 0.999995 &&
+      camera.position.distanceToSquared(this.lastSortPos) <= 4.0
+    ) {
+      return;
+    }
+    this.lastSortAxis.copy(this.tmpForward);
+    this.lastSortPos.copy(camera.position);
+
+    const fx = this.tmpForward.x;
+    const fy = this.tmpForward.y;
+    const fz = this.tmpForward.z;
+    const cx = camera.position.x;
+    const cy = camera.position.y;
+    const cz = camera.position.z;
+
+    let minD = Infinity;
+    let maxD = -Infinity;
+    const pos = this.positions;
+    const n = this.count;
+    for (let i = 0; i < n; i++) {
+      const o = i * 3;
+      const d = (pos[o] - cx) * fx + (pos[o + 1] - cy) * fy + (pos[o + 2] - cz) * fz;
+      if (d < minD) minD = d;
+      if (d > maxD) maxD = d;
+    }
+    const invSpan = maxD > minD ? (SORT_BINS - 1) / (maxD - minD) : 0;
+
+    this.binCounts.fill(0);
+    for (let i = 0; i < n; i++) {
+      const o = i * 3;
+      const d = (pos[o] - cx) * fx + (pos[o + 1] - cy) * fy + (pos[o + 2] - cz) * fz;
+      // Higher bin = farther -> drawn FIRST (back-to-front)
+      const bin = Math.max(0, Math.min(SORT_BINS - 1, Math.floor((maxD - d) * invSpan)));
+      this.depthKeys[i] = bin;
+      this.binCounts[bin]++;
+    }
+
+    let acc = 0;
+    for (let b = 0; b < SORT_BINS; b++) {
+      this.binOffsets[b] = acc;
+      acc += this.binCounts[b];
+    }
+
+    const out = this.sortIndices;
+    for (let i = 0; i < n; i++) {
+      const bin = this.depthKeys[i];
+      out[this.binOffsets[bin]++] = i;
+    }
+    this.indexAttr.needsUpdate = true;
   }
 
   dispose() {
+    this.dataTex.dispose();
     this.geo.dispose();
     this.mat.dispose();
   }

@@ -12,6 +12,8 @@ node_modules/
 dist/
 .vite/
 *.tsbuildinfo
+.cache/
+apps/web/public/monuments/*.raw.glb
 
 # Python
 __pycache__/

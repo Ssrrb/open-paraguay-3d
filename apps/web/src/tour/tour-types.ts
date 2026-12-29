@@ -152,6 +152,24 @@ export type TourPhotostop = {
 
 export type TerrainOverlayMode = "procedural" | "satellite" | "map";
 export type TourRenderMode = "mesh" | "hybrid" | "splats";
+export type TourTimeOfDay = "morning" | "noon" | "golden" | "night";
+export type TourQuality = "eco" | "high";
+
+export type TourMonumentSlot = {
+  id: string;
+  file: string;
+  realH: number;
+  rotOffsetY: number;
+  scale?: number;
+};
+
+export type TourMinimapVectorData = {
+  water: Array<Array<[number, number]>>;
+  parks: Array<{ pts: Array<[number, number]>; isPlaza: boolean }>;
+  roads: Array<{ pts: Array<[number, number]>; width: number; isPed: boolean }>;
+  buildings: Array<Array<[number, number]>>;
+  bayMinimapPoly?: Array<[number, number]>;
+};
 
 export type TourCameraPose = {
   x: number;

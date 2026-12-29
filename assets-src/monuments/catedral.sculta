@@ -1,0 +1,107 @@
+# Catedral Metropolitana de Nuestra Señora de la Asunción (w164810076)
+# Sculta-Pipe (Z-up, meters). Front facade at -X (facing Independencia Nacional).
+# Plinth reaches z = -3.0 so sloped DEM corners never float.
+
+def stone(m) = m | mat("stone", color=(0.76, 0.72, 0.65), roughness=0.88)
+def ivory(m) = m | mat("ivory", color=(0.94, 0.91, 0.85), roughness=0.80)
+def cream(m) = m | mat("cream", color=(0.90, 0.86, 0.77), roughness=0.82)
+def trim(m)  = m | mat("trim",  color=(0.97, 0.95, 0.91), roughness=0.70)
+def terra(m) = m | mat("terra", color=(0.66, 0.32, 0.22), roughness=0.84)
+def dome_m(m)= m | mat("dome",  color=(0.82, 0.78, 0.70), metallic=0.14, roughness=0.54)
+def gold(m)  = m | mat("gold",  color=(0.79, 0.64, 0.29), metallic=0.78, roughness=0.32)
+def dark(m)  = m | mat("dark",  color=(0.15, 0.17, 0.21), roughness=0.92)
+
+# Dimensions matching real OSM footprint (77.68 x 30.69 m)
+L = 66.0
+W = 28.0
+plinth_h = 1.8
+nave_h = 14.5
+aisle_h = 9.5
+fx = -27.5
+
+# Stepped stone plinth (z = -3.0 .. 1.8)
+plinth_base = stone(box(70.0, 31.0, 4.4, z0=-3.0))
+plinth_top  = stone(box(68.0, 29.4, 0.45, z0=1.35))
+front_steps = stone(box(4.6, 17.6, 1.8, z0=0.0) | move(fx - 4.4, 0, 0))
+
+# Side aisles with real boolean-cut arched window recesses along +/-Y
+_aisle_cuts_n = [box(1.9, 2.2, 3.6, at=(2.0 + (i - 3) * 6.8, 13.8, plinth_h + 4.8)) for i in range(7)]
+_aisle_cuts_s = [box(1.9, 2.2, 3.6, at=(2.0 + (i - 3) * 6.8, -13.8, plinth_h + 4.8)) for i in range(7)]
+_aisle_raw = box(56.0, W, aisle_h, z0=plinth_h) | move(2.0, 0, 0)
+aisles = ivory(_aisle_raw | cut(_aisle_cuts_n) | cut(_aisle_cuts_s))
+aisle_cornice = trim(box(56.8, W + 0.9, 0.75, z0=plinth_h + aisle_h - 0.1) | move(2.0, 0, 0))
+
+# Raised central nave with real boolean-cut clerestory recesses
+_clere_cuts_n = [box(1.7, 2.2, 3.1, at=(2.0 + (i - 3) * 6.8, 7.8, plinth_h + nave_h - 2.9)) for i in range(7)]
+_clere_cuts_s = [box(1.7, 2.2, 3.1, at=(2.0 + (i - 3) * 6.8, -7.8, plinth_h + nave_h - 2.9)) for i in range(7)]
+_nave_raw = box(54.8, 15.8, nave_h, z0=plinth_h) | move(2.2, 0, 0)
+nave = cream(_nave_raw | cut(_clere_cuts_n) | cut(_clere_cuts_s))
+nave_cornice = trim(box(55.8, 16.8, 0.95, z0=plinth_h + nave_h - 0.1) | move(2.2, 0, 0))
+
+# Nave interior dark backing panes slightly inset so cutouts show deep shadow
+nave_glass = dark(box(53.4, 14.0, nave_h - 1.2, z0=plinth_h + 0.4) | move(2.2, 0, 0))
+aisle_glass = dark(box(54.4, W - 2.0, aisle_h - 1.2, z0=plinth_h + 0.4) | move(2.0, 0, 0))
+
+# Pitched terracotta nave roof (extruded triangle along X via rot(90, 0, 90))
+_nave_roof_prof = extrude2d([(-8.6, 0.0), (0.0, 4.4), (8.6, 0.0)], -27.6, 27.6)
+nave_roof = terra(_nave_roof_prof | rot(90, 0, 90) | move(2.2, 0, plinth_h + nave_h + 0.8))
+
+# Lean-to aisle terracotta roofs
+_lean_l = extrude2d([(-14.3, 0.0), (-14.3, 0.55), (-7.6, 2.35), (-7.6, 0.0)], -28.2, 28.2)
+aisle_roof_l = terra(_lean_l | rot(90, 0, 90) | move(2.0, 0, plinth_h + aisle_h + 0.55))
+_lean_r = extrude2d([(7.6, 0.0), (7.6, 2.35), (14.3, 0.55), (14.3, 0.0)], -28.2, 28.2)
+aisle_roof_r = terra(_lean_r | rot(90, 0, 90) | move(2.0, 0, plinth_h + aisle_h + 0.55))
+
+# Monumental front facade at -X with 3 recessed portals + upper niche & oval oculus
+_front_raw = box(4.2, 17.8, nave_h + 1.8, z0=plinth_h) | move(fx, 0, 0)
+_portal_cuts = [
+  box(3.2, 3.4, 5.4, at=(fx - 1.6, 0.0, plinth_h + 2.7)),
+  box(3.2, 2.3, 4.4, at=(fx - 1.6, -5.0, plinth_h + 2.2)),
+  box(3.2, 2.3, 4.4, at=(fx - 1.6, 5.0, plinth_h + 2.2)),
+  box(2.4, 1.8, 3.0, at=(fx - 1.7, 0.0, plinth_h + 10.6)),
+  box(2.4, 1.2, 2.2, at=(fx - 1.7, -4.6, plinth_h + 10.4)),
+  box(2.4, 1.2, 2.2, at=(fx - 1.7, 4.6, plinth_h + 10.4))
+]
+front_facade = ivory(_front_raw | cut(_portal_cuts))
+front_doors = dark(box(3.2, 14.4, nave_h - 0.6, z0=plinth_h + 0.2) | move(fx + 0.2, 0, 0))
+front_entab = trim(box(5.2, 19.2, 1.0, z0=plinth_h + 7.2) | move(fx - 0.2, 0, 0))
+
+# Portico columns (6 paired neoclassical columns across front facade)
+def pcol(cy) = cyl(0.45, 7.0, segs=16) | move(fx - 2.35, cy, plinth_h + 3.5)
+portico_cols = trim([pcol(cy) for cy in [-7.6, -3.1, -1.9, 1.9, 3.1, 7.6]])
+upper_pilasters = trim([box(0.7, 0.9, 7.4, z0=plinth_h + 8.0) | move(fx - 2.15, cy, 0) for cy in [-7.6, -3.0, 3.0, 7.6]])
+
+# Triangular pediment over front portico + clock medallion
+_ped = extrude2d([(-9.2, 0.0), (0.0, 4.2), (9.2, 0.0)], -1.9, 1.9)
+front_pediment = trim(_ped | rot(90, 0, 90) | move(fx - 0.6, 0, plinth_h + nave_h + 1.65))
+front_clock = trim(cyl(1.15, 0.5, segs=20, axis="x") | move(fx - 2.65, 0.0, plinth_h + nave_h + 3.3))
+
+# Twin Square Bell Towers flanking the facade (reaching ~31 m with golden crosses)
+tower_l_base = ivory(box(6.4, 6.4, 17.5, z0=plinth_h) | move(fx + 0.6, -11.2, 0))
+tower_l_c1   = trim(box(7.2, 7.2, 0.85, z0=plinth_h + 7.2) | move(fx + 0.6, -11.2, 0))
+tower_l_c2   = trim(box(7.2, 7.2, 0.85, z0=plinth_h + 17.3) | move(fx + 0.6, -11.2, 0))
+tower_l_clk  = trim(cyl(1.2, 0.45, segs=20, axis="x") | move(fx - 2.7, -11.2, plinth_h + 14.3))
+tower_l_bf   = cream((box(5.4, 5.4, 6.8, z0=plinth_h + 18.0) | move(fx + 0.6, -11.2, 0)) | cut(box(7.0, 2.1, 3.8, at=(fx + 0.6, -11.2, plinth_h + 21.3))) | cut(box(2.1, 7.0, 3.8, at=(fx + 0.6, -11.2, plinth_h + 21.3))))
+tower_l_cap0 = trim(box(6.2, 6.2, 0.75, z0=plinth_h + 24.7) | move(fx + 0.6, -11.2, 0))
+tower_l_pyr  = dome_m(cone(3.6, 0.35, 3.9, segs=4) | rot(0, 0, 45) | move(fx + 0.6, -11.2, plinth_h + 27.3))
+tower_l_xv   = gold(box(0.28, 0.28, 2.7, z0=plinth_h + 29.0) | move(fx + 0.6, -11.2, 0))
+tower_l_xh   = gold(box(0.28, 1.55, 0.28, at=(fx + 0.6, -11.2, plinth_h + 30.8)))
+
+tower_r_base = ivory(box(6.4, 6.4, 17.5, z0=plinth_h) | move(fx + 0.6, 11.2, 0))
+tower_r_c1   = trim(box(7.2, 7.2, 0.85, z0=plinth_h + 7.2) | move(fx + 0.6, 11.2, 0))
+tower_r_c2   = trim(box(7.2, 7.2, 0.85, z0=plinth_h + 17.3) | move(fx + 0.6, 11.2, 0))
+tower_r_clk  = trim(cyl(1.2, 0.45, segs=20, axis="x") | move(fx - 2.7, 11.2, plinth_h + 14.3))
+tower_r_bf   = cream((box(5.4, 5.4, 6.8, z0=plinth_h + 18.0) | move(fx + 0.6, 11.2, 0)) | cut(box(7.0, 2.1, 3.8, at=(fx + 0.6, 11.2, plinth_h + 21.3))) | cut(box(2.1, 7.0, 3.8, at=(fx + 0.6, 11.2, plinth_h + 21.3))))
+tower_r_cap0 = trim(box(6.2, 6.2, 0.75, z0=plinth_h + 24.7) | move(fx + 0.6, 11.2, 0))
+tower_r_pyr  = dome_m(cone(3.6, 0.35, 3.9, segs=4) | rot(0, 0, 45) | move(fx + 0.6, 11.2, plinth_h + 27.3))
+tower_r_xv   = gold(box(0.28, 0.28, 2.7, z0=plinth_h + 29.0) | move(fx + 0.6, 11.2, 0))
+tower_r_xh   = gold(box(0.28, 1.55, 0.28, at=(fx + 0.6, 11.2, plinth_h + 30.8)))
+
+# Crossing drum, dome & lantern near apse (+X end)
+dx = 15.0
+drum = cream(cyl(5.2, 4.9, segs=24) | move(dx, 0, plinth_h + nave_h + 2.4))
+drum_ring = trim(cyl(5.6, 0.65, segs=24) | move(dx, 0, plinth_h + nave_h + 4.9))
+_dome_prof = [(5.2, 0.0), (5.05, 1.3), (4.4, 2.7), (3.2, 4.0), (1.7, 4.85), (0.0, 5.15)]
+apse_dome = dome_m(revolve(_dome_prof, segs=24) | move(dx, 0, plinth_h + nave_h + 5.1))
+lantern = trim(cyl(1.15, 2.5, segs=14) | move(dx, 0, plinth_h + nave_h + 11.2))
+lantern_cap = dome_m(cone(1.3, 0.1, 1.4, segs=14) | move(dx, 0, plinth_h + nave_h + 13.0))

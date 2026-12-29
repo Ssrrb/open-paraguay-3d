@@ -6,7 +6,7 @@
   "origin": {
     "lat": -25.2818,
     "lon": -57.6368,
-    "mPerDegLat": 110777.0,
+    "mPerDegLat": 110777,
     "mPerDegLon": 100657.1149
   },
   "bbox": [
@@ -21,7 +21,7 @@
     "zMin": -697.9,
     "zMax": 686.8
   },
-  "tileSize": 250.0,
+  "tileSize": 250,
   "tiles": [
     {
       "key": "-4_-4",
@@ -483,9 +483,9 @@
       "lat": -25.27684,
       "lon": -57.63733,
       "azimuth": 180,
-      "pitch": 5,
+      "pitch": 6,
       "x": -53.2,
-      "z": -550.0,
+      "z": -550,
       "y": 15.8
     },
     {
@@ -497,7 +497,7 @@
       "azimuth": 112,
       "pitch": 5,
       "x": 374.5,
-      "z": -58.0,
+      "z": -58,
       "y": 30.8
     },
     {
@@ -513,25 +513,49 @@
       "y": 41.67
     },
     {
+      "id": "hotel_guarani",
+      "name": "Hotel Guaraní",
+      "desc": "Ícono modernista · Plaza de la Democracia",
+      "lat": -25.283172,
+      "lon": -57.634793,
+      "azimuth": 204,
+      "pitch": 12,
+      "x": 202.0,
+      "z": 152.0,
+      "y": 44.5
+    },
+    {
       "id": "congreso",
-      "name": "Congreso / Cabildo",
-      "desc": "Plaza de Armas y Av. República",
-      "lat": -25.27975,
-      "lon": -57.63305,
-      "azimuth": 300,
-      "pitch": -1,
-      "x": 377.46,
-      "z": -227.09,
-      "y": 15.08
+      "name": "El Cabildo",
+      "desc": "Fachada neoclásica · Plaza de Armas",
+      "lat": -25.279886,
+      "lon": -57.634157,
+      "azimuth": 103,
+      "pitch": 4,
+      "x": 266,
+      "z": -212,
+      "y": 21.5
+    },
+    {
+      "id": "legislativo",
+      "name": "Palacio Legislativo",
+      "desc": "Congreso Nacional · Plaza de Armas",
+      "lat": -25.279615,
+      "lon": -57.635449,
+      "azimuth": 335,
+      "pitch": 4,
+      "x": 136,
+      "z": -242,
+      "y": 21.2
     },
     {
       "id": "costanera",
       "name": "Costanera de Asunción",
-      "desc": "Bahía de Asunción · Horizonte del río",
+      "desc": "Bahía de Asunción · Palacio de López",
       "lat": -25.2768,
       "lon": -57.6362,
-      "azimuth": 155,
-      "pitch": -2,
+      "azimuth": 242,
+      "pitch": 2,
       "x": 60.39,
       "z": -553.88,
       "y": 15.23
@@ -551,7 +575,7 @@
     "lamps": 6,
     "lots": 2294,
     "pois": 80,
-    "photostops": 26,
+    "photostops": 43,
     "tiles": 48
   },
   "sources": [

@@ -1,0 +1,40 @@
+# Centro Cultural de la República "El Cabildo" (w164810570)
+# Sculta-Pipe (Z-up, meters). 9-bay colonial neoclassical arcade + balcony doors + pediment.
+
+def stone(m) = m | mat("stone", color=(0.76, 0.72, 0.65), roughness=0.88)
+def ivory(m) = m | mat("ivory", color=(0.95, 0.93, 0.89), roughness=0.79)
+def trim(m)  = m | mat("trim",  color=(0.98, 0.97, 0.94), roughness=0.70)
+def terra(m) = m | mat("terra", color=(0.66, 0.32, 0.22), roughness=0.84)
+def dark(m)  = m | mat("dark",  color=(0.16, 0.18, 0.22), roughness=0.90)
+
+L = 41.0
+W = 18.0
+p = 0.85
+
+# Plinth extending to z = -3.0
+plinth = stone(box(43.2, 20.2, 3.85, z0=-3.0))
+
+# Main 2-story white body with real boolean-cut 9-bay ground-floor arcade & upper balcony doors
+_gc_n = [box(2.3, 2.4, 3.6, at=((i - 4) * 4.1, 8.8, p + 2.0)) for i in range(9)]
+_gc_s = [box(2.3, 2.4, 3.6, at=((i - 4) * 4.1, -8.8, p + 2.0)) for i in range(9)]
+_uc_n = [box(1.6, 2.0, 2.7, at=((i - 4) * 4.1, 8.8, p + 6.8)) for i in range(9)]
+_uc_s = [box(1.6, 2.0, 2.7, at=((i - 4) * 4.1, -8.8, p + 6.8)) for i in range(9)]
+body = ivory(box(L, W, 9.4, z0=p) | cut(_gc_n) | cut(_gc_s) | cut(_uc_n) | cut(_uc_s))
+body_core = dark(box(L - 2.4, W - 1.8, 8.6, z0=p + 0.3))
+
+# Protruding horizontal belt & dentil roof cornice
+belt = trim(box(L + 0.6, W + 0.6, 0.45, z0=p + 4.8))
+cornice = trim(box(L + 1.0, W + 1.0, 0.72, z0=p + 9.25))
+
+# Protruding upper balcony slabs on both main facades
+balconies_n = trim([box(2.5, 0.85, 0.28, at=((i - 4) * 4.1, W / 2 + 0.32, p + 5.38)) for i in range(9)])
+balconies_s = trim([box(2.5, 0.85, 0.28, at=((i - 4) * 4.1, -(W / 2 + 0.32), p + 5.38)) for i in range(9)])
+
+# Pitched terracotta roof along X via rot(90, 0, 90)
+_roof_prof = extrude2d([(-W / 2 - 0.65, 0.0), (0.0, 3.4), (W / 2 + 0.65, 0.0)], -L / 2 - 0.45, L / 2 + 0.45)
+roof = terra(_roof_prof | rot(90, 0, 90) | move(0, 0, p + 9.9))
+
+# Central triangular pediments flush on front & rear cornice faces (never pierce terracotta roof)
+_ped_prof = extrude2d([(-6.0, 0.0), (0.0, 2.55), (6.0, 0.0)], -0.32, 0.32)
+ped_n = trim(_ped_prof | rot(90, 0, 0) | move(0, W / 2 + 0.16, p + 9.85))
+ped_s = trim(_ped_prof | rot(90, 0, 0) | move(0, -(W / 2 + 0.16), p + 9.85))
